@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: BSD-3-Clause
+name: build-packages
+on:
+  push: { branches: [main] }
+  workflow_dispatch: {}
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (musl for static x86_64, multilib for i686)
+        run: sudo apt-get update && sudo apt-get install -y musl-tools gcc-multilib python3
+      - name: Build packages and the repository index
+        run: scripts/build-all.sh
+      - name: Publish to the gh-pages branch (HTTPS only: usable from VesperOS once TLS exists; until then mirror it over HTTP)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./repo

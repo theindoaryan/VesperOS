@@ -1,0 +1,44 @@
+twsh(1) - the twilight shell
+
+SYNOPSIS
+    twsh script [arguments]
+    sh script [arguments]
+
+DESCRIPTION
+    twsh is the command interpreter of VesperOS: it reads a line at the
+    prompt, runs it, and shows the next prompt. Its language is a subset
+    of POSIX sh, close to dash. The same language runs scripts. See
+    twsh-scripting(7).
+
+    The prompt shows user, host and directory:  root@vesperos1/etc #
+
+    A command is looked up in this order: a shell builtin (echo, test, cd
+    ...), a function you defined, a built-in kernel command, an ELF
+    program (a name with / as given, else in /usr/bin, /usr/local/bin and
+    /bin), a script starting with #!. Otherwise: command not found.
+
+    A line that is not finished (an open quote, an if without fi, a line
+    ending in && or a backslash) gets the prompt ">" for the rest.
+
+COMMANDS
+    Files        ls cat cd pwd mkdir touch rm mv ln stat chmod chown
+    Users        whoami id groups su logout adduser deluser passwd aegis
+    System       help uname reboot halt agni mfs vpkg lsdisk lsusb
+    Network      ifconfig lsnet ping nslookup wget hespernetctl tcpstat
+    Programs     exec, or just the program's name
+    Language     see twsh-scripting(7)
+    Manual       man, apropos
+
+    Redirection with > and >> works for every command, because twsh takes
+    what the command prints and writes it to the file. There are no pipes
+    (a | b) and no input redirection (<).
+
+EXIT STATUS
+    $? is 0 for success. A built-in command that prints "name: message"
+    sets it to 1, an unknown command gives 127.
+
+FILES
+    /etc/passwd names /bin/twsh as the shell; the console starts twsh.
+
+SEE ALSO
+    twsh-scripting(7), man(1), users(7)

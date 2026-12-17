@@ -1,0 +1,59 @@
+aegis.conf(5) - the aegis policy file
+
+DESCRIPTION
+    /etc/aegis.conf says who may run what as whom. One rule per line. The
+    last rule that matches decides. If no rule matches, the answer is no.
+
+    A line is a rule, a timeout line, a comment (# to the end of the line)
+    or empty.
+
+RULES
+    allow WHO [nopass | persist] [as USER] [run COMMAND [ARGS...]]
+    deny  WHO [as USER] [run COMMAND [ARGS...]]
+
+    WHO       a user name, :group for a group, or * for everybody
+    nopass    never ask for a password
+    persist   ask once, then remember it (see timeout)
+    as USER   run as USER (default root)
+    run ...   only this command; no run part means any command
+
+    The command is matched by name. A bare name matches the program in
+    /bin, /sbin, /usr/bin or /usr/sbin, so "run reboot" matches
+    /sbin/reboot. Two full paths must be identical, and a program of the
+    same name somewhere else (/tmp/reboot) does not match.
+
+    Arguments. If the rule lists none, any are allowed. If it lists some,
+    the command must be run with exactly those.
+
+TIMEOUT
+    timeout MINUTES     how long "persist" remembers a password.
+                        Default 5, at most 1440, 0 asks every time.
+
+MISTAKES
+    A rule with an error is ignored, so a typo can only take permission
+    away, never give it. aegis -C names the first bad line. Nopass and
+    persist together are an error, and deny takes neither.
+
+EXAMPLES
+    allow :wheel persist
+        Administrators run anything, password once per 5 minutes.
+
+    allow alice nopass run reboot
+    allow alice nopass run halt
+        Alice may reboot and halt without a password.
+
+    allow bob as www run /bin/restart-web
+        Bob may run that one command as the user www.
+
+    allow * run ls -l
+        Everybody may run exactly "ls -l" as root.
+
+    allow :wheel persist
+    deny mallory
+        Mallory is in wheel but the later rule wins: no.
+
+FILES
+    /etc/aegis.conf   root-owned, mode 0644 (the installer writes it)
+
+SEE ALSO
+    aegis(1), users(7)

@@ -1,0 +1,50 @@
+users(7) - users, groups, passwords and permissions
+
+DESCRIPTION
+    Accounts are three text files on the root volume, one record per
+    line, fields separated by colons, as on every Unix:
+
+    /etc/passwd   name:x:uid:gid:full name:home:shell
+    /etc/group    name:x:gid:member,member
+    /etc/shadow   name:hash          (mode 0600, root only)
+
+    The hash looks like $vs1$2048$<salt>$<sha256>. The password is mixed
+    with a random 8-byte salt and run through 2048 rounds of SHA-256. A
+    "!" locks an account. An empty hash means no password.
+
+    root is uid 0 and always exists. The first ordinary user gets uid 1000.
+    The groups made at install time are:
+        root    0     wheel   10 (administrators, may use aegis)
+        users   100   everybody else
+
+LOGIN
+    On an installed system the console asks for a name and a password at
+    boot and after logout. On the live ISO nobody has a password and you
+    are root.
+
+    su [user]       become another user (asks for the target's password)
+    logout          back to the login prompt
+    aegis cmd       run one command as root, see aegis(1)
+    id [user]       who you are, the uid, gid and groups
+    groups [user]   the groups
+
+PERMISSIONS
+    Files have an owner, a group and nine permission bits, rwx for the
+    owner, the group and everybody else, as ever. The shell checks them
+    for every file command. New files belong to the user who made them.
+        chmod 640 file        owner read/write, group read
+        chown alice:users f   root only
+
+    The rule is the usual one: the owner's bits if you are the owner, else
+    the group's if you are in the group, else the others'. root may read
+    and write anything, and may execute a file only if some x bit is set.
+
+    Programs in ring 3 run with the uid of the user who started them. The
+    kernel does not yet check their file access (they can read files that
+    the shell would let you read, and cannot write at all).
+
+ADMINISTRATION
+    adduser, deluser, passwd, addgroup, usermod: see adduser(8).
+
+SEE ALSO
+    adduser(8), aegis(1), aegis.conf(5)

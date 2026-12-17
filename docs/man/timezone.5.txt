@@ -1,0 +1,22 @@
+timezone(5) - the time zone setting
+
+DESCRIPTION
+    /etc/timezone holds one line: the name of the time zone, like
+    America/Port_of_Spain or Europe/Berlin. The installer asks for it.
+    If the file is missing or the name is unknown the clock shows UTC.
+
+    The names are the standard ones. The installer offers the America/
+    and Europe/ zones (big cities and small places alike); choose UTC for
+    anywhere else. The offset and daylight saving rules built into the
+    kernel cover the years from 2007. They are a subset of the full
+    database, so a rule change somewhere may need a new kernel.
+
+    The hardware clock is kept in UTC and converted for display.
+
+CHANGING IT
+    Write a name from the installer's list into the file:
+        echo Europe/Paris > /etc/timezone
+    It takes effect at the next boot.
+
+SEE ALSO
+    hier(7)

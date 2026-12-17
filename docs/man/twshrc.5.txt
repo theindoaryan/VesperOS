@@ -1,0 +1,21 @@
+twshrc(5) - configuration of the Twilight shell
+
+DESCRIPTION
+    twsh reads /etc/twshrc and then ~/.twshrc when it starts. Each line is
+    one twsh command; a line that starts with # is a comment.
+
+    alias name='text'    the text replaces the first word
+    export NAME=value    set an environment variable
+    set prompt 'STRING'  \u is the user, \h the host, \w the directory,
+                         \$ is # for root and $ for others, \n a newline
+    set trail on|off     a dim glyph that follows the end of the line
+    set trailchar 'X'    that glyph (default _)
+    source FILE          read commands from another file
+
+    Example:
+        set prompt '\u@\h:\w\$ '
+        alias ll='ls -l'
+        export EDITOR=se
+
+SEE ALSO
+    twsh(1), twsh-scripting(7)

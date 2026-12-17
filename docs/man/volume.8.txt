@@ -1,0 +1,34 @@
+volume(8) - named volumes and their snapshots
+
+SYNOPSIS
+    volume list
+    volume info system
+    volume snapshot system <name>
+    volume snapshots system
+    volume rollback system <name>
+    volume delete system <name>
+
+DESCRIPTION
+    A volume is a named piece of storage with its own history. VesperOS
+    keeps them under /volumes: system, data and archive, each with a
+    read-only .snapshots directory. A snapshot is a frozen copy of a
+    volume at one moment; it is never something you can write to.
+
+    volume is the VesperOS name for what the mfs command does, and the
+    two share the same code (see mfs(7)): "volume snapshot system x" is
+    "mfs snap x".
+
+    WHAT WORKS TODAY
+    Only the system volume exists, and it is the root volume. list, info,
+    snapshot, snapshots, rollback and delete work on it. Rolling back is
+    explicit and replaces the current state with the snapshot's; take a
+    snapshot first if you may want the current state back.
+
+    WHAT DOES NOT, YET
+    data and archive are only directories. "volume mount" and "volume
+    unmount" print a message and do nothing, and the .snapshots
+    directories are empty: snapshots are listed with the commands above,
+    not yet as files. The boot menu has no snapshot entry yet either.
+
+SEE ALSO
+    mfs(7), MFS.conf(5), fsck.mfs(8), hier(7)

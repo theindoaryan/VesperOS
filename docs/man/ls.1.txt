@@ -1,0 +1,19 @@
+ls(1) - list directory contents
+
+SYNOPSIS
+    ls [-al1] [path ...]
+
+DESCRIPTION
+    Lists the entries of each directory, or the files you name, sorted by
+    name. Directories are blue and programs are green when the screen can
+    show colour.
+
+    -a   also show names that start with a dot (.snapshots, for one)
+    -l   long format: mode, links, owner, size, name
+    -1   one name per line
+
+    Run it on / to see the whole tree, which is described in hier(7).
+    You will see proc and sys there: they are not stored, see proc(5).
+
+SEE ALSO
+    hier(7), cat(1)

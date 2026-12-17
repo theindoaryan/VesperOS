@@ -1,0 +1,69 @@
+mfs(7) - the MFS root file system and its snapshots
+
+DESCRIPTION
+    MFS is the root file system of an installed VesperOS (on a live boot
+    it is a RAM volume). It is copy-on-write: a change never overwrites
+    data in place, it writes new blocks and then switches to them in one
+    step. A crash or power cut leaves the last good state, not a mix. All
+    data is checksummed, so damage is noticed and not passed on.
+
+COMMANDS
+    mfs info               the volume: size, usage, state
+    mfs sync               commit pending changes (done after every command)
+    mfs check              verify the whole volume
+    mfs snaps              list the snapshots with their dates
+    mfs snap name          take a snapshot now
+    mfs rollback name      go back to a snapshot
+    mfs delsnap name       delete a snapshot
+    mfs autosnap           the automatic snapshot settings and state
+    mfs autosnap now       take an automatic one right now
+
+SNAPSHOTS
+    A snapshot is a name for one committed state of the volume. Taking
+    one is cheap. rollback returns the volume to that state: everything
+    changed since is gone, including files you made, so take a snapshot
+    of the present state first if you may want it back. A volume holds
+    32 snapshots.
+
+AUTOMATIC SNAPSHOTS
+    The kernel takes snapshots by itself, as set in /boot/vesperkrnl/
+    MFS.conf (see MFS.conf(5)):
+        every 2 days         auto-YYYYMMDD-HHMMSS   at boot and while
+                             you work; the first boot takes one too
+        after changes        chg-...   at most one per 10 minutes
+        after updates        upd-...   every package install or remove
+    Old automatic snapshots rotate out. Snapshots you take by hand are
+    never deleted by the kernel. Nothing is taken while the clock is not
+    set (the RTC reads before 2020), and a RAM volume has none.
+
+SPACE
+    A snapshot keeps every block that later changes replaced, so snapshots
+    cost space as the files change. MFS does not let them eat the disk:
+    when free space falls below snapshot_min_free_percent (15 by default,
+    MFS.conf(5)) the oldest automatic snapshot (auto-, chg-, upd-) is
+    deleted, then the next, until the volume is above the limit again. It
+    is checked at boot and before every automatic snapshot, and no new
+    automatic snapshot is taken while space is short. Snapshots you made
+    yourself are never deleted for space; if the volume is still short,
+    the boot log says so in red. "mfs info" shows the free percentage.
+
+INTEGRITY
+    Every block has a checksum, stored in the block that points to it, so
+    damage cannot go unnoticed once the block is read. A scrub reads all
+    of them on purpose: every scrub_interval_days (30 by default) at boot,
+    and whenever you run "mfs scrub". The result goes to
+    /var/log/mfs-scrub.log. A damaged volume is shown in red at boot. MFS
+    cannot repair a block from nothing (it keeps one copy of the data), so
+    the way out is a snapshot that is still good: "mfs rollback <name>".
+
+BOOTING FROM A SNAPSHOT
+    The boot menu of an installed system has the entry "restore a snapshot".
+    The kernel starts, lists the snapshots with their dates, and the one you
+    pick is restored; the state that was replaced is kept as
+    before-restore-<date>, so the restore can be undone. Choose with the
+    arrow keys or 1 to 9, Enter restores and restarts, Esc starts normally.
+    The same works without a menu: add vesper.snapshot=<name> (or newest)
+    to the kernel arguments of a boot entry in /BOOT/vesperboot.conf.
+
+SEE ALSO
+    MFS.conf(5), vpkg(1)

@@ -1,0 +1,34 @@
+vesperos(7) - overview of VesperOS 1
+
+DESCRIPTION
+    VesperOS is a small Unix-like operating system written from scratch
+    in C and a little assembly, for 64-bit PCs with BIOS or UEFI. This is
+    VesperOS version 1, with kernel 0.1 "Aether" (kernel(7)).
+
+    The idea in one line: traditional Unix layout, Agni-run services,
+    MFS volumes with snapshots, and a userland that mostly speaks musl.
+
+    Kernel    x86_64; PCI, AHCI, NVMe, USB       kernel(7)
+    Boot      VesperBoot, BIOS and UEFI          vesperboot(8)
+    Init      Agni, /sbin/init                   agni(8)
+    Files     MFS, copy-on-write, checksums      mfs(7)
+    Layout    the usual Unix tree                hier(7)
+    Packages  vpkg, in /usr/bin                  vpkg(1)
+    Programs  ELF loader, static first           elfload(7)
+    Shell     twsh                               twsh(1)
+    Network   hespernetd                         networking(7)
+    Accounts  users, groups, aegis               users(7)
+
+SNAPSHOTS
+    MFS snapshots the system every 2 days and after changes and updates.
+    "mfs snap name" takes one by hand and "mfs rollback name" goes back.
+    See mfs(7) and MFS.conf(5).
+
+FIRST STEPS
+    man hier         where things are
+    man agni         starting and stopping services
+    man vpkg         installing programs
+    cat /proc/meminfo
+
+SEE ALSO
+    kernel(7), hier(7), agni(8), mfs(7)

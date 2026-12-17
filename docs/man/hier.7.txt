@@ -1,0 +1,56 @@
+hier(7) - layout of the file system
+
+DESCRIPTION
+    VesperOS keeps the traditional Unix tree. If you know where things
+    live on FreeBSD or Linux, you know where they live here. The only two
+    directories that are ours are /services and /volumes.
+
+    /bin /sbin       Commands needed to boot and repair the system.
+    /usr/bin         Everything else for users. vpkg lives here.
+    /usr/sbin        Administration commands that are not needed to boot.
+    /usr/lib         Libraries. /lib and /lib64 hold the shared libraries
+                     (libc and friends) that programs need to start.
+    /lib/modules/aether   loadable kernel modules, see kldload(8).
+    /lib/firmware    firmware blobs for drivers (empty for now).
+    /usr/include     C headers.
+    /usr/share       Architecture independent data. Manual pages are in
+                     /usr/share/man/man1 ... man8.
+    /usr/local       Things you installed yourself, kept apart from the
+                     system so an upgrade never touches them.
+    /etc             Configuration. Agni's files are in /etc/agni.
+    /boot            Kernel and boot loader files. The kernel executable
+                     is /boot/vesperkrnl/vesperkrnl on an installed system.
+    /dev             Device nodes. Only the directory exists for now.
+    /proc            Information about the kernel and processes, made up
+                     on the fly. See proc(5).
+    /sys             Kernel facts, one value per file.
+    /run             State that only matters until the next reboot.
+                     Agni keeps its service state in /run/agni.
+    /var             Data that changes: logs, caches, package records.
+        /var/lib/agni/enabled   one empty file per service enabled at boot
+        /var/lib/vpkg           what vpkg has installed
+        /var/log/agni           Agni logs
+    /home /root      Home directories. root's home is /root, not /home/root.
+    /tmp /var/tmp    Temporary files, anyone may write.
+    /media /mnt      Mount points for removable media and for you.
+    /opt             Optional third-party software.
+    /services        Service definitions for Agni, one file per service.
+                     See agni.service(5).
+    /volumes         Named storage: system, data and archive, each with a
+                     read-only .snapshots directory. See mfs(7).
+
+WHY THIS WAY
+    We did not invent a new layout because compatibility is worth more than
+    novelty: programs written for Unix look in these places, and so do you.
+    The built-in commands show up in /bin, /sbin, /usr/bin and /usr/sbin
+    even though they are part of the kernel image, so ls and PATH lookups
+    behave the way you expect.
+
+    The directories are created when a volume is installed, and checked
+    again at every boot, so a system installed by an older release gains
+    any new directory the next time it starts. Files you changed are never
+    replaced. The exception is /usr/share/man: the manual belongs to the
+    system and is refreshed to match the kernel.
+
+SEE ALSO
+    agni(8), mfs(7), proc(5), vpkg(1)

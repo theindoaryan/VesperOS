@@ -1,0 +1,2 @@
+# <device>   <mount point>   <type>   <options>   <dump> <pass>
+# the root volume is mounted by the kernel; list extra volumes here (volume mount data /home)

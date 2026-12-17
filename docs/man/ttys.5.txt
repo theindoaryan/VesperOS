@@ -1,0 +1,25 @@
+ttys(5) - the terminals init starts a login on
+
+DESCRIPTION
+    /etc/ttys lists the terminals init(8) runs a login on. One per line:
+    the name, then on or off.
+
+        tty1    on
+        tty2    on
+        tty3    on
+        tty4    on
+        # tty4  off     (a leading # comments a line out)
+
+    VesperOS has four virtual terminals, tty1 to tty4. Switch between them
+    with Alt+F1 to Alt+F4, on PS/2 and on USB keyboards. If the file is
+    missing, all four are started.
+
+    When a login exits, init starts a new one. If one keeps exiting within
+    ten seconds, five times in a row, init prints a warning and waits 30
+    seconds before trying again, the way FreeBSD's init does, so a broken
+    login cannot eat the machine.
+
+    The file is read once at boot.
+
+SEE ALSO
+    init(8), login(1), agni(8)

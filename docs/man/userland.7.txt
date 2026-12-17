@@ -1,0 +1,45 @@
+userland(7) - what runs where, and what does not exist yet
+
+DESCRIPTION
+    VesperOS runs two kinds of programs.
+
+    Built-in commands (ls, cat, ifconfig ...) are C functions inside the
+    kernel image, called by the shell in ring 0. They are fast and simple,
+    and they are not isolated from the kernel.
+
+    ELF programs run in ring 3, in their own address space, and talk to
+    the kernel through system calls. They are ordinary files, for example
+    /usr/bin/hello, and the shell starts them by name. This is how
+    programs from outside the kernel run, and the only way for programs
+    written in other languages. See elfload(7).
+
+    VesperOS 1 is 64-bit only, so every ELF program must be x86_64.
+
+WHAT A PROGRAM CAN DO
+    The system call interface is the Linux x86_64 one: the same numbers,
+    registers and error codes. A static Linux binary built with musl needs
+    nothing else. Available:
+        read write open openat close lseek fstat ioctl writev access
+        brk mmap (anonymous) munmap mprotect rt_sigaction rt_sigprocmask
+        getpid gettid getuid geteuid getgid getegid uname getcwd
+        gettimeofday clock_gettime arch_prctl set_tid_address getrandom
+        sched_yield nanosleep exit exit_group
+    Files can be read, not written. A call that is not in the list
+    returns ENOSYS and the shell prints its number.
+
+WHAT DOES NOT EXIST YET
+    fork, execve, wait, pipes, dup, signals, threads, file-backed mmap,
+    writing files from programs, directories, sockets, dynamic linking,
+    an ELF linked at the traditional 0x400000 (see elfload(7)), and a
+    scheduler: one program runs at a time and the shell waits for it.
+
+    Pipes in the shell (a | b) do not exist either. Use $(...) and > file.
+
+LIMITS TO KNOW
+    A program must not take interrupts for long: they are off while it
+    runs, so the network and keyboard are only served during its system
+    calls. A program that loops forever hangs the machine. Pages are all
+    readable, writable and executable (no W^X yet).
+
+SEE ALSO
+    elfload(7), athenalibc(7), twsh(1), vesperos(7)

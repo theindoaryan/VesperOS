@@ -1,0 +1,57 @@
+kernel(7) - vesperkrnl, codename Aether
+
+DESCRIPTION
+    vesperkrnl is the VesperOS kernel, version 0.1, codename Aether. In
+    old physics aether was the invisible stuff that filled all of space
+    and held everything together. A kernel does the same job: you never
+    see it, but memory, processes, devices, files and system calls all
+    depend on it.
+
+    VesperOS 1 is the first release of the system. It ships kernel 0.1.
+
+CHOICES, AND WHY
+    x86_64 only.  There used to be a 32-bit kernel. Keeping two
+        architectures in step doubled the testing for a system with one
+        author, and nothing you can buy now needs it. It is gone, and
+        the installer asks no questions about it. A CPU without 64-bit
+        mode is refused with a message.
+
+    Kernel stacks: 16 KiB per process, 64 KiB for the boot thread, 4 KiB
+        is the goal.  Sizes are set in one place (include/stack.h). The
+        boot thread must stay at 64 KiB for now: the volume mount alone
+        uses about 31 KB of stack, and a first attempt to cut it to
+        16 KiB overflowed on real hardware. We want 4096 bytes: it forces
+        big buffers off the stack and costs little memory per process.
+        It is not switched yet because about 55 functions (the MFS
+        mount, the installer, the shell's command runner, the network
+        senders) still keep buffers of several KiB on the stack, and
+        a 4 KiB stack would overflow at once. "make stackcheck" lists
+        them. Meanwhile every stack has a marker word at its end that is
+        checked each time the shell prompts, so an overflow stops the
+        machine with a message instead of corrupting memory.
+        /sys/kernel/kernel_stack_bytes shows the size in use.
+
+    16 GiB of RAM at most.  The kernel maps and uses up to 16 GiB. If
+        the machine has more, the rest is ignored and the boot log says
+        so. DDR1 through DDR5 make no difference: the kernel sees
+        addresses, not memory generations. 16 GiB of DDR4 works with no
+        settings at all.
+
+    Drivers in ring 0, loadable as modules.  Like FreeBSD, the drivers
+        the machine needs to boot (AHCI, NVMe, the keyboard, network
+        cards) are compiled into the kernel image, and the kernel can also
+        link a driver built as a .ko file from /lib/modules/aether while it
+        runs. kldload(8) does it by hand and modules.conf(5) at boot.
+        The loader exists and is tested; the shipped drivers are still all
+        built in, and moving them over one at a time is future work.
+
+    The everyday commands are ring 3 programs in /bin, started by init
+        (init(8)). The kernel keeps built-in copies as a fallback for the
+        recovery shell. See userland(7).
+
+FILES
+    /boot/vesperkrnl/vesperkrnl  the kernel
+    /sys/kernel/                 version, codename, stack size, RAM limit
+
+SEE ALSO
+    vesperos(7), agni(8), modules.conf(5), hier(7)

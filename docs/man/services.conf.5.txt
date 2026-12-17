@@ -1,0 +1,23 @@
+services.conf(5) - policy for services
+
+DESCRIPTION
+    /etc/agni/services.conf is for how a service behaves: what to do when
+    it fails, how long it may take to start. What a service is, and how
+    to start it, is in its definition, see agni.service(5). The two are
+    kept apart so you can change policy without touching the definition,
+    and an upgrade can replace definitions without touching your policy.
+
+    Each service has a section named like the service:
+
+        [hespernetd]
+        StartTimeout=10
+        Restart=on-failure
+
+    StartTimeout   seconds Agni waits for the service to come up before
+                   calling it failed. Default 10.
+    Restart        never (default) or on-failure.
+
+    Unknown keys are ignored.
+
+SEE ALSO
+    agni(8), agni.service(5)

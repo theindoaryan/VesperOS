@@ -1,0 +1,33 @@
+athenalibc(7) - AthenaLibc, the C library of VesperOS
+
+DESCRIPTION
+    AthenaLibc is the C library written for VesperOS. Today it is linked
+    into the kernel image and used by the built-in commands: string and
+    number conversion, formatted output, a heap, a small POSIX-like layer
+    for files. It runs in ring 0 and calls kernel functions directly.
+
+    It is not yet a library for ring 3 programs. A program in ring 3
+    cannot call into the kernel, so printf, malloc and fopen would have to
+    end in system calls. Making AthenaLibc a user-space library over the
+    system calls in userland(7) is the next step after the first programs
+    run on real machines.
+
+STATIC PROGRAMS AND LIBC
+    A static program carries its own C library (musl, for instance) and
+    needs only the kernel's system calls, so it does not use AthenaLibc at
+    all. A package says which it is in its .PKGINFO:
+        abi=linux-static   built with musl, uses Linux system calls
+        abi=athena         built against AthenaLibc, recompiled from source
+
+    The first test program, /usr/bin/hello, uses neither: it makes raw
+    system calls, which is the smallest test of the kernel side.
+
+PORTING A PROGRAM
+    1. Static Linux binary (musl, Go, Rust musl): repackage as a .vpk.
+       It needs static-pie or a link address of 0x8000400000 or higher.
+    2. Source port to AthenaLibc: recompile once AthenaLibc has a
+       user-space build.
+    3. Dynamic Linux binary: needs a dynamic loader. Not supported.
+
+SEE ALSO
+    elfload(7), vpkg(1), userland(7)

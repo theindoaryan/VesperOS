@@ -1,0 +1,32 @@
+proc(5) - the /proc file system
+
+DESCRIPTION
+    /proc looks like a directory of files but nothing is stored: the
+    kernel makes the text when you read it. Use cat. /sys works the same.
+
+    /proc/version      kernel name and version
+    /proc/cmdline      the command line the boot loader gave the kernel
+    /proc/uptime       seconds since boot
+    /proc/meminfo      memory in kB (MemTotal, MemFree, ...)
+    /proc/cpuinfo      the CPU's name and vendor
+    /proc/mounts       what is mounted
+    /proc/filesystems  file systems the kernel knows
+    /proc/stat         boot time and process count
+    /proc/interrupts   header only for now
+    /proc/net/dev      header only for now
+    /proc/self/        the process reading it
+    /proc/<pid>/       one directory per process
+
+    Inside a process directory: status, stat, cmdline, cwd, exe.
+
+LIMITS
+    cwd and exe are small text files, not symbolic links. There is no
+    fd directory. /proc/stat has no per-CPU time because the kernel does
+    not count it. These fields exist so tools that expect them find
+    something; they are not all filled in yet.
+
+    /sys/kernel has osrelease, ostype, codename, arch,
+    kernel_stack_bytes and max_ram_kb.
+
+SEE ALSO
+    hier(7), kernel(7)

@@ -1,0 +1,25 @@
+login(1) - start a session on a terminal
+
+SYNOPSIS
+    login
+
+DESCRIPTION
+    init(8) runs login on each terminal listed in /etc/ttys. It asks for a
+    user name and a password (not echoed), asks the kernel to check them
+    against /etc/passwd and /etc/shadow, then changes to that user's group
+    and user id, sets HOME, USER, SHELL, PATH and TERM, changes to the home
+    directory and starts the user's shell.
+
+    A wrong password is answered with "Login incorrect" after a delay of one
+    and a half seconds. After three failures login exits and init starts a
+    new one. An account with an empty password accepts the empty password.
+
+    Only root may ask the kernel to check a password, so login runs as root
+    until the check succeeds and gives up its privileges before the shell
+    starts.
+
+FILES
+    /etc/passwd  /etc/shadow  /etc/ttys  /etc/hostname
+
+SEE ALSO
+    init(8), ttys(5)

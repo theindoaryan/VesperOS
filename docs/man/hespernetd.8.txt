@@ -1,0 +1,36 @@
+hespernetd(8) - the network manager
+
+SYNOPSIS
+    hespernetctl status
+    hespernetctl log
+    hespernetctl restart [interface]
+    hespernetctl static interface ip mask [gateway [dns]]
+    agni smite hespernetd
+    agni stop hespernetd
+
+DESCRIPTION
+    hespernetd is started by /sbin/init at boot. It probes the PCI bus
+    for network cards, binds a driver to each one, follows the link state
+    and runs DHCP, including renewing the lease. With boot_wait_network it
+    holds the prompt for up to about 8 seconds waiting for a lease.
+
+    hespernetctl talks to it:
+        status     interfaces, addresses, link, lease
+        log        the event log of the daemon, the first thing to send
+                   when something does not work
+        restart    drop the configuration and start again, for one
+                   interface or all
+        static     give an interface a fixed address, mask, gateway and
+                   DNS server instead of DHCP
+
+    agni smite hespernetd starts it, agni stop hespernetd stops it
+    (DHCP interfaces are deconfigured).
+
+CONFIGURATION
+    In /etc/agni/rc.conf:
+        hespernetd_enable_init="FALSE"   do not start it at boot
+        boot_wait_network="FALSE"        do not wait for the lease
+        hostname="myhost"                sent to the DHCP server
+
+SEE ALSO
+    networking(7), rc.conf(5)

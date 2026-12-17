@@ -1,0 +1,4 @@
+vpkg-index 1
+generated 1794613992
+P hello 1.0 x86_64 linux-static 716800 edb5f648f3ef3251e1cc4e563e4123e03402d727e7de65f8d2834d3d8ce572fc pool/hello-1.0-x86_64.vpk
+D hello Static hello-world, the smallest possible test of the packaging pipeline

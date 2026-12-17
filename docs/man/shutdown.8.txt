@@ -1,0 +1,27 @@
+shutdown(8) - stop the system (also halt, reboot, poweroff)
+
+SYNOPSIS
+    shutdown [-h | -p | -r] [now]
+    halt
+    poweroff
+    reboot
+
+DESCRIPTION
+    These are four names of one program, /sbin/shutdown, running in ring 3.
+    Only root may use them; the kernel does the work. All of them do the
+    same preparation first: write anything not yet
+    saved to the root volume, and tell NVMe disks to flush. Only then do
+    they act.
+
+    halt       stop the CPU. The machine stays on; it is safe to switch
+               it off by hand.
+    poweroff   switch the machine off. VesperOS has no ACPI interpreter
+               yet, so this only works on QEMU, Bochs and VirtualBox. On
+               real hardware it prints a message and halts.
+    reboot     restart.
+    shutdown   -h halts (the default, as on FreeBSD), -p powers off, -r
+               reboots. The word "now" is accepted and changes nothing;
+               there is no countdown.
+
+SEE ALSO
+    agni(8), init(8)

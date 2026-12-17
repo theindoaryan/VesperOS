@@ -1,0 +1,12 @@
+cat(1) - print files
+
+SYNOPSIS
+    cat [file ...]
+
+DESCRIPTION
+    Copies each file to the screen, one after the other. With no file, or
+    with -, it copies what it reads from standard input. It also reads
+    /proc files, so "cat /proc/meminfo" works.
+
+SEE ALSO
+    pager(1), proc(5)

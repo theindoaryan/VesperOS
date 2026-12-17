@@ -1,0 +1,42 @@
+agni.service(5) - service definitions
+
+DESCRIPTION
+    A service is described by one text file in /services, named
+    <name>.service. Agni reads all of them at boot. A definition being
+    there does not enable the service; see agni(8).
+
+        [Service]
+        Name=hespernetd
+        Description=VesperOS Network Manager
+
+        [Dependencies]
+        Requires=devmgr
+        After=syslogd
+
+        [Start]
+        ExecStart=/usr/sbin/hespernetd
+
+        [Install]
+        DefaultEnabled=true
+
+    Name           the name used on the agni command line. It must match
+                   the file name.
+    Description    one line for "agni status".
+    Requires       services that must be running first. Agni starts them
+                   too. If one of them fails, this one is not started.
+    After          only an ordering: start after these if they are going
+                   to be started anyway.
+    ExecStart      the program to run. A few services are inside the
+                   kernel (hespernetd is, for now); for those the path
+                   is informational.
+    DefaultEnabled true makes the service enabled the first time it is
+                   seen, which is how hespernetd starts on a new system.
+                   After that, enable and disable decide.
+
+    The parser is strict about size and shape: lines longer than 255
+    characters, names with odd characters, and files over 2 KiB are
+    rejected with a message. Dependency cycles are detected and the
+    services in the cycle are not started.
+
+SEE ALSO
+    agni(8), services.conf(5)

@@ -1,0 +1,27 @@
+pager(1) - read a long text one screen at a time
+
+SYNOPSIS
+    pager [file ...]
+    man <page>        (man uses the pager)
+
+DESCRIPTION
+    The pager fills the screen with text and waits for a key. It is what
+    man uses, and it is the same one inside the kernel shell and in
+    ring 3.
+
+KEYS
+    Down, j, Enter         one line down
+    Up, k                  one line up
+    Space, PageDown, f     one screen down
+    b, PageUp              one screen up
+    g, Home                top
+    G, End                 bottom
+    /text                  search forward, n next match, N previous
+    h or ?                 help
+    q, :q Enter, Esc       quit
+
+    Arrow keys on USB keyboards work too. Output that is not a screen,
+    a pipe for example, is passed through without paging.
+
+SEE ALSO
+    man(1)

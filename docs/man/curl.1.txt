@@ -1,0 +1,42 @@
+curl(1) - transfer a URL (vcurl)
+
+SYNOPSIS
+    curl [options] URL
+    vcurl [options] URL
+
+DESCRIPTION
+    vcurl is VesperOS's own curl, written for this system. /bin/curl is
+    the same program, so scripts that say curl work. The options are the
+    ones the BSD and Linux curl tools use, so what you know carries over.
+    It fetches a URL over HTTP/1.1 and writes the body to standard output.
+
+    -o FILE        write to FILE (- is standard output)
+    -O             save under the name in the URL
+    -L             follow redirects (up to --max-redirs, 50)
+    -I             headers only (sends HEAD)
+    -i             print the response headers too
+    -X METHOD      use this request method
+    -H 'Name: v'   add a request header (repeatable)
+    -d DATA        send DATA as a POST body; -d @file reads a file
+    -A AGENT  -e URL  -u USER:PASS
+    -f             fail quietly: exit 22 on HTTP errors, print no body
+    -s  -S         silent; with -S still show errors
+    -v             show the request and response headers
+    -w FORMAT      print after the transfer: %{http_code},
+                   %{size_download}, %{url_effective}
+    -V             version
+
+LIMITS
+    Plain http:// only. The system has no TLS yet, so https:// stops with
+    "unsupported protocol" and exit status 1 instead of pretending. There
+    is no IPv6, no cookies, no resume (-C) and no upload (-T) yet. Names are
+    resolved with the DNS server hespernetd got from DHCP.
+
+EXIT STATUS
+    0 ok; 1 unsupported protocol; 2 bad option; 3 bad URL; 6 cannot
+    resolve host; 7 cannot connect; 18 partial transfer; 22 HTTP error
+    with -f; 23 cannot write the output; 28 timed out; 47 too many
+    redirects; 52 empty reply; 56 receive failure.
+
+SEE ALSO
+    vpkg(1), hier(7)

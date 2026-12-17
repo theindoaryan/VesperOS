@@ -1,0 +1,35 @@
+modules.conf(5) - which drivers Agni starts
+
+DESCRIPTION
+    /etc/agni/modules.conf says which kernel drivers Agni should bring
+    up. It has one section, [Modules], and one name=value line per
+    driver.
+
+        [Modules]
+        xhci=true
+        uhci=true
+        hello=true
+
+    true turns the driver on, false turns it off. Comments start with #.
+
+BUILT IN, AND LOADABLE
+    This is how FreeBSD does it. The drivers the machine needs to boot (AHCI
+    and NVMe disks, the PS/2 keyboard, the network cards) are compiled into
+    the kernel and are always there; naming them here does nothing. A few
+    built-in drivers can be switched: xhci (USB 3) and uhci (USB 1.1).
+    Any other name is a loadable module: Agni loads
+    /lib/modules/aether/<name>.ko with the kernel's module loader. A line
+    that fails is shown in red at boot with the reason, and the boot
+    goes on.
+
+    "false" simply means do not load or start it at boot. It never stops a
+    driver rc.conf already started.
+
+    Modules can also be loaded by hand, see kldload(8). Blacklisting and
+    per-module parameters are planned.
+
+FILES
+    /etc/agni/modules.conf    /lib/modules/aether/
+
+SEE ALSO
+    kldload(8), agni(8), kernel(7), rc.conf(5)

@@ -1,0 +1,43 @@
+fsck.mfs(8) - check an MFS volume
+
+SYNOPSIS
+    fsck.mfs                          (inside VesperOS: the mounted root)
+    fsck.mfs [-v] [-s SECTOR] <image-or-disk>      (the host tool)
+
+DESCRIPTION
+    fsck.mfs reads every block that can be reached from the volume,
+    including the snapshots, and checks its checksum. MFS stores each
+    block's checksum in the block that points to it, so a flipped bit
+    anywhere shows up as a mismatch on the way down.
+
+    It is written in C, on top of the kernel's own MFS code (tools/
+    fsck_mfs.c), so it agrees with the kernel about what a valid volume is.
+
+WHAT IT DOES NOT DO
+    There is no "dirty bit" on disk to clear, and that is the point of
+    MFS: it never overwrites live data. A commit writes new blocks and then
+    switches to them with one write of a small block (the uberblock). If the
+    power fails before that write, the old uberblock is still the newest
+    valid one and the volume mounts exactly as it was at the last commit.
+    A half-finished change cannot exist, so there is nothing for fsck to
+    replay or undo.
+
+    That also means fsck.mfs only reads. It cannot repair a block that went
+    bad on the disk; it tells you so. The way back is a snapshot:
+    "mfs snaps" lists them and "mfs rollback <name>" returns to one whose
+    blocks are still good. Snapshots are taken every 2 days (MFS.conf(5)).
+
+OPTIONS (host tool)
+    -v          also print the volume's label, transaction group, free
+                space and snapshots
+    -s SECTOR   the volume starts at this sector. Without it, the tool looks
+                for the VESPER DATA partition in the GPT, and if the file
+                has no GPT it treats the whole file as a volume.
+
+EXIT STATUS
+    0   clean
+    2   damage found, nothing was changed
+    8   could not examine it: not an MFS volume, or no valid uberblock
+
+SEE ALSO
+    mfs(7), MFS.conf(5), shutdown(8)

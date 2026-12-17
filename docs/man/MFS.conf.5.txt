@@ -1,0 +1,30 @@
+MFS.conf(5) - settings for automatic MFS snapshots
+
+DESCRIPTION
+    /boot/vesperkrnl/MFS.conf is on the MFS root volume. It has the same
+    syntax as /etc/agni/rc.conf: name="value", booleans TRUE or FALSE,
+    comments with #. It is read at boot and again after every change, so
+    an edit takes effect at once. A missing file means the defaults.
+
+    The name is the same as the directory of the kernel on the boot
+    partition (/BOOT/vesperkrnl), but it is a different volume: the kernel
+    has no FAT driver and reads its settings from MFS.
+
+SETTINGS
+    snapshots_enable="TRUE"           master switch
+    snapshot_interval_days="3"        a timed snapshot every N days,
+                                      0 means none
+    snapshot_on_change="TRUE"         a snapshot after files change ...
+    snapshot_change_gap_minutes="10"  ... at most one per this many minutes
+    snapshot_on_update="TRUE"         after each package install or remove
+    snapshot_keep_timer="8"           how many auto-* to keep (1 to 12)
+    snapshot_keep_change="8"          how many chg-* and upd-* (1 to 12)
+    snapshot_min_free_percent="15"    delete old automatic snapshots below
+                                      this much free space (5 to 50)
+    scrub_interval_days="30"          verify all blocks this often (0=never)
+
+    A value that is not a number keeps its default. Numbers outside the
+    range are brought into it.
+
+SEE ALSO
+    mfs(7), rc.conf(5)

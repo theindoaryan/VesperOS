@@ -1,0 +1,125 @@
+twsh-scripting(7) - scripting in twsh
+
+DESCRIPTION
+    twsh scripts are written in the sh language: if you know POSIX sh or
+    dash, you know this. Where zsh adds things (arrays, [[ ]], **, print)
+    twsh does not. What is missing is listed at the end.
+
+    A script is a text file. Run it with
+        twsh script.sh arg1 arg2
+    or make it a program: start the file with
+        #!/bin/twsh
+    and put it in /usr/bin, or give its path. The #! line is a comment to
+    twsh. Inside, $0 is the script name and $1, $2 ... are the arguments.
+
+    The same language works at the prompt, one line at a time, and
+    variables and functions stay until you log out.
+
+COMMANDS AND SEPARATORS
+    cmd1; cmd2       one after the other (a new line does the same)
+    cmd1 && cmd2     cmd2 only if cmd1 succeeded (exit status 0)
+    cmd1 || cmd2     cmd2 only if cmd1 failed
+    ! cmd            reverse the status
+    { cmd1; cmd2; }  a group
+    # comment        to the end of the line
+    \ at the end of a line continues it on the next
+
+    $? is the status of the last command. A program or built-in succeeds
+    with 0.
+
+VARIABLES
+    name=value               assign (no spaces around =)
+    $name  ${name}           use
+    ${name:-word}            word if name is unset or empty
+    ${name:=word}            same, and also assign it
+    ${name:+word}            word if name is set and not empty
+    ${#name}                 the length
+    $1 .. $9  $#  $@  $*     arguments, their count, all of them
+    $?                       the last status
+    NAME=x command           x is set for that command only
+
+    Always available: HOME, USER, HOSTNAME, PATH.
+
+QUOTING
+    'text'     exactly as written
+    "text"     $variables and $(...) are replaced, spaces stay together
+    \c         the next character literally
+    An unquoted $name that holds spaces becomes several words; in double
+    quotes it stays one. A "" is an empty word, an unset $x is no word.
+
+SUBSTITUTION
+    $(command)   or   `command`      what the command prints, without the
+                                     trailing new lines
+    $((expression))                  integer arithmetic: + - * / % ( )
+                                     == != < <= > >= && || ! and variables
+        n=$((n + 1))
+
+CONTROL FLOW
+    if cmd; then ...; elif cmd; then ...; else ...; fi
+    while cmd; do ...; done          until cmd; do ...; done
+    for x in a b c; do ...; done     for x; do ...; done (arguments)
+    case $x in
+        a|b) ...;;
+        *.txt) ...;;
+        *) ...;;
+    esac
+    break [n]    continue [n]    leave or skip n loops
+    A loop that runs a million times is stopped with an error.
+
+    Patterns in case: * ? [abc] [a-z] [!a] and \ to quote.
+
+FUNCTIONS
+    name() {
+        echo "got $1"
+        return 3
+    }
+    A function sees its own $1.., can return a status, and shares
+    variables with its caller. Recursion up to 12 deep.
+
+TESTS
+    test expr   or   [ expr ]
+    -e file  exists          -f  file       -d  directory
+    -r -w -x  you may read, write, execute it
+    -z s  empty              -n s           not empty
+    s1 = s2   s1 != s2       n1 -eq -ne -lt -le -gt -ge n2
+    ! expr    reverse
+    if [ -f /etc/motd ]; then cat /etc/motd; fi
+
+BUILT INTO THE LANGUAGE
+    echo [-n] [-e] args    printf format args (%s %d %c %%, \n \t)
+    test [  :  true false  exit [n]  return [n]  shift [n]
+    read name        a line from the keyboard
+    set -- a b c     set the arguments       unset name
+    export name=v    (a plain assignment: there is no environment yet)
+    source file  or  . file    run a file in the current shell
+    eval args        run the words as a command line
+    cd and the rest of the commands come from twsh(1).
+
+REDIRECTION
+    cmd > file       write what cmd prints (replaces the file)
+    cmd >> file      append
+    The target is expanded first: echo hi > $HOME/note.
+
+EXAMPLE
+    #!/bin/twsh
+    # count the files in a directory given as $1
+    dir=${1:-.}
+    n=0
+    for f in $(ls $dir); do
+        n=$((n + 1))
+    done
+    echo "$n entries in $dir"
+
+ERRORS
+    A mistake stops the script with a message and the line number:
+        twsh: line 2: expected 'fi'
+    The status is 2. At the prompt the shell stays usable.
+
+NOT THERE (YET)
+    Pipes a | b, input redirection <, background jobs &, wildcards in
+    words (*.c is not expanded: use case for patterns), subshell
+    isolation ( ), here-documents, local variables, traps and signals,
+    arrays, [[ ]]. ( ) groups but does not isolate variables.
+
+SEE ALSO
+    twsh(1), users(7)

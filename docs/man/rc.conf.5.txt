@@ -1,0 +1,39 @@
+rc.conf(5) - boot settings
+
+DESCRIPTION
+    /etc/agni/rc.conf holds the settings Agni reads at boot. It is a list
+    of name="value" lines. A line starting with # is a comment. Blank
+    lines are ignored. This is the same idea as FreeBSD's rc.conf, and
+    for the same reason: one short file you can read at a glance.
+
+    The file is parsed with fixed limits and never run as a script, so a
+    typing mistake cannot execute anything. A bad line is skipped and
+    reported by "agni conf".
+
+SETTINGS
+    hostname="vesperos1"        the machine's name
+    verbose_boot="FALSE"        TRUE prints every detail of boot
+    welcome_art="TRUE"          show the logo after boot
+    boot_wait_network="TRUE"    wait for the network before login
+    hespernetd_enable_init="TRUE"
+    xhci_enable_init="TRUE"
+    usb_uhci_enable_init="TRUE"
+
+    The *_enable_init settings choose which optional drivers are brought
+    up at boot. TRUE, YES and 1 mean on; FALSE, NO and 0 mean off.
+
+WHERE SETTINGS COME FROM
+    From weakest to strongest: built-in defaults, this file, then
+    "agni enable" and "agni disable". "agni conf" shows each setting and
+    which of those it came from.
+
+EDITING
+    Use any editor, for example "se /etc/agni/rc.conf". Changes apply at
+    the next boot. To get a fresh file with every setting written out,
+    run "agni conf create"; it never overwrites a file that exists.
+
+FILES
+    /etc/agni/rc.conf
+
+SEE ALSO
+    agni(8), modules.conf(5), services.conf(5)

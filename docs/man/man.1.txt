@@ -1,0 +1,22 @@
+man(1) - read the manual
+
+SYNOPSIS
+    man [section] <page>
+    apropos <word>
+
+DESCRIPTION
+    Shows a page from /usr/share/man in the pager, so you can scroll
+    with the arrow keys and leave with q or :q. Pages are plain text.
+    Start with "man vesperos", then "man hier" and "man agni".
+
+    The sections are the usual ones: 1 commands, 5 file formats, 7
+    overviews, 8 system administration. apropos searches the one line
+    description of every page.
+
+    Because pages are files, you can add your own: drop name.1 into
+    /usr/share/man/man1. The first line is the page name, its section
+    in brackets, a dash and a one line summary. Pages that come with the
+    system are replaced at boot to match the kernel; yours are not touched.
+
+SEE ALSO
+    pager(1), hier(7)

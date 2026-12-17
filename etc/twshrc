@@ -1,0 +1,9 @@
+# /etc/twshrc: system-wide twsh settings, read first. ~/.twshrc is read after it and wins.
+# commands: alias name='text'   export NAME=value   set prompt 'STRING'   set trail on|off   set trailchar 'X'   source FILE
+# prompt escapes: \u user  \h host  \w directory  \$ (# for root)  \n newline
+set prompt '\u@\h \w \$ '
+set trail on
+set trailchar '_'
+alias ll='ls -l'
+alias la='ls -a'
+alias l='ls -al'

@@ -1,0 +1,52 @@
+vesperboot(8) - the VesperOS boot loader
+
+DESCRIPTION
+    VesperBoot is the only boot loader of VesperOS. It starts installed
+    disks and the live and installer ISO, on BIOS and UEFI machines.
+
+    A black screen with the VesperOS orb on the left and the list of boot
+    entries on the right. Keys:
+        up down home end   choose an entry
+        enter              boot it
+        1 to 9             boot that entry
+        e                  edit the kernel arguments for this boot
+        r                  reboot
+        any key            stop the countdown
+
+    Without a graphics mode the same menu appears in 80x25 text.
+
+HOW IT BOOTS
+    BIOS from a disk: stage 1 in the MBR loads stage 2 from the sectors
+    after it. Stage 2 enters 32-bit mode, finds the active FAT32
+    partition and reads /BOOT/vesperboot.conf.
+    BIOS from a CD: the El Torito image holds stage 1 and stage 2; stage
+    2 finds EFIBOOT.IMG on the ISO and reads the FAT32 volume in it.
+    UEFI: /EFI/BOOT/BOOTX64.EFI reads the same files from the boot
+    volume through the firmware.
+
+    The loader reads the kernel (an ELF file), loads it, builds the
+    multiboot2 information (command line, memory map, framebuffer, and
+    the modules for the installer) and enters the kernel.
+
+FILES
+    /BOOT/vesperboot.conf          the menu, see vesperboot.conf(5)
+    /BOOT/vesperkrnl/vesperkrnl    the kernel on an installed disk
+    /BOOT/vesperkrnl/vesperkrnl-fallback   the other architecture, if kept
+    /EFI/BOOT/BOOTX64.EFI          the UEFI loader
+
+MESSAGES
+    No /BOOT/vesperboot.conf found    the built-in entry boots
+    Cannot find that kernel           a path in the menu is wrong
+    That file is not a 32/64-bit x86 ELF kernel
+    Kernel range ... not free at ...  the firmware keeps memory where the
+                                      kernel must go; the address and
+                                      memory type are shown
+    Not enough free memory for the installer files
+
+NOT SUPPORTED
+    Secure Boot, 32-bit UEFI, chainloading other systems, several disks.
+    The config file is on the FAT boot partition, which VesperOS itself
+    cannot write yet: edit it from another system.
+
+SEE ALSO
+    vesperboot.conf(5), elfload(7), rc.conf(5)

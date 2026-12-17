@@ -1,0 +1,85 @@
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+# VesperBoot
+
+The only boot loader of VesperOS: it boots installed disks and the live/installer ISO. GRUB is not used anywhere any more. FreeBSD-loader-like in spirit (small, C plus a little
+assembly, reads its config from the boot partition), GRUB 2-like in use (a menu of entries, edit the arguments). Black screen,
+the VesperOS orb on the left with `(c) Sajid Vinayak Ramnarine` under it, the entries on the right.
+
+    make boot        build/vb/vbstage1.bin vbstage2.bin cdboot.bin BOOTX64.EFI      (gcc + ld only, no nasm, no GRUB)
+    make iso         the live/installer ISO with xorriso (the only ISO tool; see "The ISO" below)
+    make test-vb     the portable parts on a disk the installer wrote, plus build/vb-menu.png (a screenshot of the real menu code)
+
+## Menu
+
+Up/Down/Home/End select, Enter boots, `1`-`9` boot that entry, `e` edits the kernel arguments, `r` reboots, any key stops the
+countdown. Entries come from `/BOOT/vesperboot.conf` (same syntax as `/etc/agni/rc.conf`):
+
+    timeout="5"            # seconds, 0 = boot at once, -1 = wait for a key
+    default="1"
+    entry1_title="VesperOS 1 Aether (kernel 0.1) - x86_64 64-bit"
+    entry1_kernel="/BOOT/vesperkrnl/vesperkrnl"
+    entry1_args=""
+    entry2_title="... (Ring 3 init)" entry2_args="vesper.ring3"                                  # up to 8 entries
+
+No config file: the built-in entry `/BOOT/vesperkrnl/vesperkrnl` boots. Graphics: VBE 1024x768x32 on BIOS, GOP on UEFI;
+without a framebuffer the same menu is drawn in 80x25 text mode (no logo). The logo is `docs/img/vesper-logo.png`, turned into
+`boot/common/logo_data.h` by `tools/mklogo.py` (black background, 160x160).
+
+## How it works
+
+* **BIOS/MBR**: stage 1 (`boot/bios/stage1.S`, 440 bytes in the MBR) reads stage 2 from LBA 1.. with INT 13h extensions to 0x8000
+  (the installer patches the LBA and sector count into it). Stage 2 (`stage2.S` + `bios.c`) enables A20, enters 32-bit protected
+  mode and calls the BIOS through a protected-to-real-mode thunk (`bios_call`) for disk, keyboard, VBE and E820. It finds the
+  active FAT32 partition, reads the config and the kernel (ELF32 or ELF64, loaded at its physical addresses from 1 MiB), builds
+  the multiboot2 block, switches to text mode 3 (the kernel starts on the VGA text console) and jumps.
+* **UEFI**: `\EFI\BOOT\BOOTX64.EFI` (`boot/uefi/`, a PE32+ built with ld's `i386pep` target, own minimal UEFI headers). Files via
+  SimpleFileSystem, screen via GOP; the kernel's segments are claimed with AllocatePages at their addresses, the memory map is
+  converted, ExitBootServices, then a trampoline (`tramp.S`, copied below 4 GiB) drops from long mode to 32-bit protected mode
+  with paging off and enters the kernel. The kernel gets the GOP framebuffer and the EFI system table pointer.
+* Shared (`boot/common/`): config, FAT32 reader (long names, case-insensitive), ELF loader, multiboot2 builder, menu.
+  The kernels are unchanged: both entry points already expected a multiboot2 hand-over.
+
+## Status
+
+All C code builds; the stage 1/2 and UEFI images link and the PE headers are checked. `make test-vb` runs the FAT reader, the
+configuration parser, the ELF loader (on the real kernel), the multiboot2 block (read back by the kernel's own parser) and the menu
+(scripted keys, countdown, edit); the screenshot is rendered by the same drawing code.
+
+Troubleshooting. BIOS hangs before the menu: stage 1/2 load or the real-mode thunk. Blank screen with a working menu key: VBE mode.
+UEFI application starts but the kernel never runs: AllocatePages at 1 MiB or the 64-to-32-bit trampoline. The loader never writes to the
+data partition, so a failed boot leaves the data intact; boot the live ISO and reinstall.
+
+Limits: x86_64 UEFI only (no BOOTIA32.EFI, 32-bit UEFI firmware is rare), MBR boot partition must be FAT32 and active,
+no Secure Boot, no chainloading other systems, no multiple disks.
+
+## The ISO
+
+`make iso` runs `tools/mkiso.sh`, which needs only **xorriso** (Alpine: `apk add xorriso`) besides gcc/ld; nasm only for the 32-bit kernel
+(without it the ISO is 64-bit only). No GRUB, no grub-mkrescue, no mtools. The ISO contains:
+
+* `BOOT/CDBOOT.BIN`: the El Torito image for BIOS machines. `boot/bios/cdstage1.S` is its first 2048-byte sector (xorriso patches the
+  boot info table into it, so it knows where the file is), followed by stage 2. Stage 1 reads stage 2 from the CD with INT 13h and
+  starts it with DH = 1. Stage 2 then finds `EFIBOOT.IMG` in the ISO9660 root (`boot/common/vb_iso.c`, a 40-line lookup) and reads
+  the FAT32 volume inside it (FAT sector n = CD sector image + n/4).
+* `EFIBOOT.IMG`: a 40 MiB FAT32 image made by `tools/mkesp.c` with the installer's own FAT writer. UEFI firmware boots
+  `/EFI/BOOT/BOOTX64.EFI` from it (El Torito EFI entry). Everything else is in it too, so both firmware types read the same files:
+  `/BOOT/vesperboot.conf` (generated by `tools/mkiso.sh`), `/BOOT/vesperkrnl-x86_64` and `-i686`, and the installer's files
+  `vbstage1`, `vbstage2`, `bootx64.efi`. (40 MiB because FAT32 needs 65,525 clusters; at 512 bytes each that is the smallest valid size.)
+* Menu: the 64-bit kernel (default), the 32-bit kernel, and two "Install VesperOS" entries. Those set `vesper.install` and
+  `entryN_modules="yes"`: VesperBoot loads the files listed as `module_M="name=/path"` into memory and passes them to the kernel as
+  multiboot2 modules, which is how the installer gets the kernels and loader images (the kernel has no filesystem driver).
+
+`HYBRID=1 make iso` adds `-isohybrid-gpt-basdat` so the ISO can be written to a USB stick for UEFI machines. BIOS-from-USB is not supported by the ISO (the installer writes a bootable disk, the ISO is for CDs and VMs).
+
+## Building with clang / on FreeBSD
+
+The build works with GNU (`gcc` + GNU `ld`) and with LLVM only (`clang` + `ld.lld` + `lld-link`). The compiler is picked automatically
+(`clang` first on FreeBSD/OpenBSD/NetBSD, `gcc` first elsewhere); force one with `gmake CC=clang LD=ld.lld` or `gmake CC=gcc`.
+Host tools and tests use `HOSTCC` (same rule, override with `HOSTCC=`).
+
+* The Makefile is GNU make syntax. On the BSDs run `gmake`; plain `make` reads `BSDmakefile`, which forwards to `gmake`.
+* BIOS stages (`boot/bios/build.sh`): same sources, `clang -m32` + `ld.lld -m elf_i386 --oformat binary`.
+* UEFI (`boot/uefi/build.sh`): with gcc the objects are ELF built with `-mabi=ms` and linked by GNU ld (`-m i386pep`). LLVM's lld cannot turn
+  ELF objects into PE, so with clang the objects are COFF (`--target=x86_64-unknown-windows`, whose ABI is the UEFI ABI) linked by `lld-link`.
+  gcc with an LLVM-only `ld` (FreeBSD) needs `gld` from `pkg install binutils`, or just use `CC=clang`.
+* `make check` (`gmake check`) lists what is missing.

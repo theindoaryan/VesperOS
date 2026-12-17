@@ -1,0 +1,56 @@
+vpkg(1) - the package manager
+
+SYNOPSIS
+    vpkg repo url
+    vpkg update
+    vpkg search [text]
+    vpkg info name
+    vpkg list
+    vpkg install name | file.vpk
+    vpkg remove name
+    vpkg verify [name]
+    vpkg rollback
+
+DESCRIPTION
+    vpkg installs .vpk packages: an archive with a .PKGINFO (name,
+    version, abi, dependencies, a SHA-256 for the payload) and the files,
+    paths relative to /. It resolves dependencies, downloads over HTTP,
+    verifies every checksum, unpacks, and records what it installed.
+
+    repo sets the repository (a directory holding the index). update
+    fetches the index. install takes a name from the index or a path to a
+    local file, which is the offline way. verify checks installed files
+    against their recorded checksums. rollback undoes the last install
+    or remove.
+
+    Before an install or remove vpkg takes an MFS snapshot (vpkg-auto-N),
+    and afterwards one named upd-<time> if MFS.conf allows it, so mfs
+    rollback also goes back. See mfs(7).
+
+PACKAGES AND PROGRAMS
+    A package says in .PKGINFO what its programs are:
+        abi=linux-static   a static Linux binary, built with musl
+        abi=athena         built against AthenaLibc
+    Installing stores and verifies the files. To run an ELF program it
+    must satisfy elfload(7): static, and static-pie or linked at
+    0x8000000000 or higher.
+
+NO BUNDLED PACKAGES
+    The programs that used to be built into the kernel as packages (chronos,
+    orion and the rest) were removed. vpkg now installs .vpk archives and
+    nothing else. The package format has room for Linux programs: a package
+    says which ABI it needs (abi=linux-static today, built with musl), and
+    the directories /usr/local, /opt, /lib and /lib64 are where a libc and
+    its programs will go. See docs/VPKG.md and docs/VPKG-HOSTING.md.
+
+WHERE THINGS ARE
+    The command is /usr/bin/vpkg. Its records are in /var/lib/vpkg and
+    downloaded packages are cached in /var/cache/vpkg. Packages for Linux
+    programs (musl first, then FreeBSD and glibc binaries) will be installed
+    the same way, along with the libc they need.
+
+LIMITS
+    No TLS (https://), no signed indexes, no gzip. Only x86_64 programs.
+
+SEE ALSO
+    mfs(7), elfload(7), athenalibc(7)

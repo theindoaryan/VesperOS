@@ -1,0 +1,40 @@
+networking(7) - the VesperOS network stack
+
+DESCRIPTION
+    The network stack is called HesperNet. It is written for the kernel
+    and speaks IPv4 with ARP, ICMP, UDP, DHCP, DNS and TCP. The daemon
+    that brings interfaces up is hespernetd(8).
+
+    At boot hespernetd finds the network cards on the PCI bus, binds a
+    driver to each, waits for a link and asks for an address with DHCP.
+    You see it as:
+        [  ok  ] eth0: e1000 52:54:00:12:34:56  10.0.2.15/24 gw 10.0.2.2
+
+DRIVERS
+    Intel 8254x (e1000, the QEMU, VirtualBox and VMware default), Realtek
+    RTL8168/8111, RTL8139, and virtio-net (QEMU, KVM). Other cards are not
+    supported (vmxnet3, PCnet, Hyper-V, Wi-Fi, other Realtek models).
+
+COMMANDS
+    ifconfig [iface]       addresses, link, driver, counters
+    lsnet                  every network card and whether a driver bound
+    ping host [-c N]       ICMP echo, ESC stops it
+    nslookup host          DNS lookup
+    wget url               fetch an http:// URL into a file
+    tcpstat                the TCP connections
+    hespernetctl           control the daemon (see hespernetd(8))
+    dhcp                   ask for a lease again
+
+LIMITS
+    IPv4 only. No TLS: https:// does not work. No IP fragmentation. The
+    network is served by polling, so packets are handled while the shell
+    waits at the prompt or a command such as ping runs. A ring 3 program
+    is served during its system calls only. There is no socket interface
+    for programs yet.
+
+IF IT DOES NOT COME UP
+    Run lsnet, ifconfig and hespernetctl log. lsnet prints the reason
+    when a driver refused a card.
+
+SEE ALSO
+    hespernetd(8), rc.conf(5)

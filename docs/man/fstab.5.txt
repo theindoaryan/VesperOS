@@ -1,0 +1,14 @@
+fstab(5) - file systems to mount at boot
+
+DESCRIPTION
+    /etc/fstab lists file systems to mount in addition to the root volume,
+    which the kernel mounts itself. One per line: volume, mount point,
+    type, options. Comments start with #.
+
+        data    /home    mfs    rw    0    0
+
+    Today only MFS volumes are mounted this way. The file is read by
+    Agni during boot; a line it cannot use is reported and skipped.
+
+SEE ALSO
+    mfs(7), agni(8), hier(7)

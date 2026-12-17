@@ -1,0 +1,37 @@
+init(8) - the first process
+
+DESCRIPTION
+    /sbin/init is a normal Ring 3 program: process 1. The kernel starts it
+    once the root volume is mounted and the drivers are up, and it never
+    exits. It is the init system, Agni, see agni(8) for the name and the
+    commands. What it does, in the order it does it:
+
+        1. reads /etc/agni/rc.conf and sets the host name
+        2. starts the services that are enabled
+        3. tells the kernel that boot is complete
+        4. starts a login on every terminal marked on in /etc/ttys
+        5. waits. When a login exits it starts another, and it collects
+           the exit status of any process whose parent has died, so they
+           do not pile up as zombies.
+
+    The login is login(1), which starts /bin/twsh. The everyday commands
+    (ls, cat, cp, mv, rm, mkdir, touch, uname and more) are separate
+    programs in /bin and /usr/bin, each running in ring 3 with its own
+    address space.
+    Stopping the machine is done by programs as well: shutdown, halt,
+    reboot and poweroff, see shutdown(8).
+
+    The kernel runs /sbin/init when the boot menu entry has the argument
+    vesper.ring3 (the second entry of an installed system) and always on
+    the live ISO. Otherwise it runs its own built-in login and shell, which
+    carry copies of the common commands and need nothing from /bin. That is
+    also the way in if /sbin/init or /bin is damaged.
+
+    You can run something else as process 1 with init=/path on the kernel
+    command line, for recovery: init=/bin/twsh gives you a shell and nothing
+    else. If /sbin/init cannot be started the kernel says why. "error -1000"
+    means it was linked below the user base address; rebuild it with
+    gmake, which links user programs at 0x400000.
+
+SEE ALSO
+    agni(8), ttys(5), rc.conf(5), shutdown(8)

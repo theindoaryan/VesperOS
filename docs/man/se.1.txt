@@ -1,0 +1,26 @@
+se(1) - line editor for text files
+
+SYNOPSIS
+    se file
+
+DESCRIPTION
+    se loads a file of at most 16 KiB and gives you a prompt. A file you
+    may not write is refused when it is opened, so to change
+    /etc/agni/rc.conf you have to be root.
+
+    p [N [M]]   list the file, line N, or lines N to M
+    a TEXT      add a line at the end
+    i N TEXT    insert TEXT before line N
+    r N TEXT    replace line N
+    d N         delete line N
+    w, wq       save, save and quit
+    q, q!       quit (refused with unsaved changes), quit and discard
+
+    Example:
+        se /etc/agni/rc.conf
+        se> p 7
+        se> r 7 hostname="vesper"
+        se*> wq
+
+SEE ALSO
+    rc.conf(5)

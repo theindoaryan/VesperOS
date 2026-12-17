@@ -1,0 +1,38 @@
+vesperboot.conf(5) - the boot menu
+
+DESCRIPTION
+    /BOOT/vesperboot.conf on the boot partition has the same syntax as
+    /etc/agni/rc.conf. Entries are numbered from 1, up to 8.
+
+    timeout="5"          seconds before the default entry starts;
+                         -1 waits for a key, 0 starts it at once
+    default="1"          which entry starts by default
+
+    entryN_title="..."   the text in the menu
+    entryN_kernel="..."  the kernel's path on the boot partition
+    entryN_args="..."    the kernel command line
+    entryN_modules="yes" also load the files named by module_M
+
+    module_M="name=/path"   a file to hand to the kernel as a multiboot2
+                            module under that name (up to 8). A file that
+                            does not exist is skipped.
+
+    Values are at most 63 characters. Path matching ignores case.
+
+KERNEL ARGUMENTS
+    init=PATH            run another init program
+    vesper.install       start the installer (needs the modules)
+    The "e" key in the menu edits the arguments for one boot.
+
+EXAMPLE
+    timeout="5"
+    default="1"
+    entry1_title="VesperOS 1 Aether (kernel 0.1) - x86_64 64-bit"
+    entry1_kernel="/BOOT/vesperkrnl/vesperkrnl"
+    entry1_args=""
+    entry2_title="VesperOS 1 Aether (kernel 0.1) - safe, verbose"
+    entry2_kernel="/BOOT/vesperkrnl/vesperkrnl"
+    entry2_args="init=/sbin/init"
+
+SEE ALSO
+    vesperboot(8), rc.conf(5)

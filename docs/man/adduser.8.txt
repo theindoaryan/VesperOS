@@ -1,0 +1,45 @@
+adduser(8) - add and remove users and groups, change passwords
+
+SYNOPSIS
+    adduser [-a] name
+    deluser name
+    passwd [name]
+    addgroup name
+    usermod -aG group user
+
+DESCRIPTION
+    These commands edit /etc/passwd, /etc/group and /etc/shadow on the
+    root volume. All but passwd are for root. A normal user runs them
+    through aegis(1): aegis adduser carol.
+
+    adduser creates a user. It asks for the full name, then for a password
+    twice, creates /home/name (mode 0700, owned by the user) and puts the
+    user in the group users. With -a the user also joins wheel, so they
+    may use aegis.
+
+    A name is lowercase letters, digits, "_" and "-", starting with a
+    letter or "_", up to 23 characters. A password may not be empty.
+
+    deluser removes the account and its group memberships. The home
+    directory and the user's files are kept. root cannot be removed.
+
+    passwd changes a password. Root may change anyone's. Anyone else
+    changes their own and must give the old one first.
+
+    addgroup makes a group. usermod -aG adds a user to a group.
+
+    The account files are saved at once. A volume that cannot be written
+    (the live ISO's RAM disk is written, but lost at shutdown) says so.
+
+INSTALLER
+    The installer asks for root's password and the first user in step 6
+    and writes the files itself. Nobody has a blank password afterwards.
+
+EXAMPLES
+    adduser -a carol         a new administrator
+    aegis adduser dave       the same, run by an administrator
+    usermod -aG staff carol
+    passwd                   change my own password
+
+SEE ALSO
+    users(7), aegis(1), aegis.conf(5)

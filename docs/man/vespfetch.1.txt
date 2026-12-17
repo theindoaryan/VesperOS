@@ -1,0 +1,11 @@
+vespfetch(1) - the system at a glance
+
+SYNOPSIS
+    vespfetch
+
+DESCRIPTION
+    Prints the user and host name, the operating system, the kernel
+    release, the uptime and the free memory.
+
+SEE ALSO
+    proc(5), kernel(7)

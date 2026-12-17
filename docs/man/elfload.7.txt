@@ -1,0 +1,52 @@
+elfload(7) - how ELF files are loaded
+
+DESCRIPTION
+    VesperOS has two ELF loaders, with different jobs.
+
+THE BOOT LOADER'S LOADER
+    VesperBoot (boot/common/vb_elf.c) loads the kernel. It reads an ELF32
+    or ELF64 executable, copies its PT_LOAD segments to their physical
+    addresses from 1 MiB up, zeroes the .bss and hands over to the entry
+    point with a multiboot2 information block. On UEFI the segments first
+    go to scratch memory and are copied into place after boot services
+    end, because the firmware may own pages in the kernel's range.
+    See vesperboot(8).
+
+THE PROGRAM LOADER
+    The kernel (kernel/uexec.c) loads programs into ring 3:
+        1. checks the ELF header: 64-bit, x86_64, ET_EXEC or ET_DYN
+        2. refuses PT_INTERP (dynamic linking)
+        3. makes a new address space and maps the segments
+        4. maps a 256 KiB stack and lays out argc, argv, envp and the
+           auxiliary vector (AT_PHDR, AT_PHENT, AT_PHNUM, AT_PAGESZ,
+           AT_ENTRY, AT_UID, AT_GID, AT_RANDOM ...) as the System V ABI
+           and musl expect
+        5. enters ring 3 at the entry point
+
+    Where programs live in memory. User memory starts at 512 GiB
+    (0x8000000000), above the kernel's identity map. So:
+        static-pie (ET_DYN)  loaded at 0x8000400000: works
+        ET_EXEC              must be linked at 0x8000000000 or higher
+        ET_EXEC at 0x400000  refused: that range holds the kernel image
+
+    Moving the kernel to the upper half of the address space, so that
+    ordinary binaries can sit at 0x400000, is planned.
+
+THE HELLO PROGRAM
+    /usr/bin/hello (userland/hello.c) is the first program. It uses no C
+    library, only system calls, and checks uname, brk and mmap:
+        twsh# hello one two
+        Hello from VesperOS!
+        ...
+        result: all good
+    It also runs unchanged on a Linux PC, which is how its own logic is
+    tested.
+
+ERRORS
+    exec: cannot execute: linked below 512 GiB ...   see above
+    exec: cannot execute: needs a dynamic linker     static programs only
+    segmentation fault at rip=...                    the program crashed;
+                                                     the shell continues
+
+SEE ALSO
+    userland(7), athenalibc(7), vesperboot(8)

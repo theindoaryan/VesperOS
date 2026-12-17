@@ -1,0 +1,53 @@
+kldload(8) - load, unload and list kernel modules (kldunload, kldstat)
+
+SYNOPSIS
+    kldload <module>
+    kldunload <module>
+    kldstat
+
+DESCRIPTION
+    Drivers come in two kinds, the way they do on FreeBSD. The ones the
+    machine cannot boot without (disk, keyboard, network) are compiled into
+    the kernel and run in ring 0 from the start. Others can also be built as
+    a module: a .ko file in /lib/modules/aether that the kernel links into
+    itself while it is running.
+
+    kldload hello      load /lib/modules/aether/hello.ko
+    kldunload hello    run the module's exit function and free its memory
+    kldstat            list what is built in and what is loaded
+
+    For a built-in driver that is switched off (xhci, uhci), kldload starts
+    it. A driver that is compiled in cannot be unloaded.
+
+    To load a module at every boot, put "name=true" in
+    /etc/agni/modules.conf, see modules.conf(5).
+
+HOW A MODULE IS LOADED
+    The kernel reads the .ko (an ELF relocatable object, what "gcc -c"
+    makes), copies its sections into a 256 KiB area, finds every function
+    it calls in the table of functions the kernel exports to modules,
+    patches the addresses in, and calls the module's kmod_init. A module
+    that calls a
+    function the kernel does not export is refused, with the name of the
+    function, so nothing half-linked ever runs. Modules are not sandboxed:
+    they run in ring 0 with the kernel's full power, so load only your own.
+
+    Unloading is in reverse order: the most recently loaded module first.
+
+WRITING ONE
+    Copy modules/hello.c from the source tree. A module defines kmod_name,
+    kmod_desc, kmod_abi (KMOD_ABI), kmod_init() and, if it should be
+    unloadable, kmod_exit(). "make modules" builds build/modules/*.ko and
+    "make install-modules DESTDIR=..." copies them into place. The functions
+    a module may call are listed in kernel/ksyms.c; a driver that needs more
+    gets them added there.
+
+FIRMWARE
+    /lib/firmware is kept for firmware blobs that drivers will need later
+    (Wi-Fi and some network cards). Nothing reads it yet.
+
+FILES
+    /lib/modules/aether/*.ko    /lib/firmware    /etc/agni/modules.conf
+
+SEE ALSO
+    modules.conf(5), kernel(7), agni(8)

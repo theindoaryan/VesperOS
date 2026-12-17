@@ -1,0 +1,47 @@
+aegis(1) - run a command as another user
+
+SYNOPSIS
+    aegis [-u user] [-n] command [arguments]
+    aegis -l
+    aegis -k
+    aegis -C
+
+DESCRIPTION
+    aegis runs one command as another user, root by default, if the policy
+    in /etc/aegis.conf allows it. It is the VesperOS answer to sudo and
+    doas: the same idea with a policy file you can read in ten seconds.
+    See aegis.conf(5).
+
+    The command runs as that user for its own duration and then you are
+    yourself again. There is no shell session to forget about.
+
+    Who may use it. root needs no policy and no password. Everyone else is
+    checked against the rules; with no matching rule the answer is no. The
+    installer gives the first administrator the rule
+        allow :wheel persist
+    so members of the group wheel may run anything, typing their own
+    password once per five minutes.
+
+OPTIONS
+    -u user   run as user instead of root (the rule needs "as user")
+    -n        never ask for a password; fail if one would be needed
+    -l        list the rules that apply to you
+    -k        forget the remembered password right now
+    -C        check /etc/aegis.conf for mistakes and print the first one
+              with its line number (exit status 1 if there is one)
+
+PASSWORDS
+    Your own password is asked for, not the target's. Three tries. With
+    "persist" in the rule it is remembered for the time set by the
+    timeout line (five minutes by default), "nopass" never asks.
+
+EXAMPLES
+    aegis adduser carol          create a user, as root
+    aegis -u www restart-web     run as the user www
+    aegis -l                     what am I allowed to do?
+
+EXIT STATUS
+    The command's own status; 1 if refused or the password was wrong.
+
+SEE ALSO
+    aegis.conf(5), users(7), adduser(8)

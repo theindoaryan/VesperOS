@@ -1,0 +1,77 @@
+agni(8) - the init system and its command
+
+SYNOPSIS
+    agni status [service]
+    agni list
+    agni start | stop | restart <service>
+    agni enable | disable <name>
+    agni conf [create]
+
+DESCRIPTION
+    Agni is the init system of VesperOS. It is the first process, started
+    from /sbin/init, and also the command you use to look after services.
+
+    The name: Agni is the Hindu god of fire, the one who carries the
+    spark. The first process is the thing that sparks life into the
+    system, so it got his name. It used to be called SysVenus.
+
+HOW IT BOOTS
+    Agni works the way the BSDs do. There is one plain configuration
+    file, /etc/agni/rc.conf, a fixed order of steps, and one line of
+    output per step. At boot Agni:
+
+        1. reads /etc/agni/rc.conf, and /etc/agni/modules.conf
+        2. checks the root file system and mounts the other volumes
+        3. sets the host name, brings up the drivers modules.conf asks for
+        4. reads every definition in /services
+        5. starts the services that are enabled, after the ones they
+           depend on
+        6. runs a login prompt on each virtual console
+
+    Each step prints in white while it works, then "[ ok ]" in green or
+    "[FAIL]" in red. A failure does not stop the boot; Agni goes on and
+    tells you at the end which steps failed. Set verbose_boot="TRUE" to
+    see every detail. Everything is also written to /var/log/agni.
+
+A service that fails to start is tried twice more, about a second apart
+    (a network manager often fails only because the link was not up
+    yet). Each try is a line of its own; a service that still fails
+    stays red and the boot goes on.
+
+RUNNING AND ENABLED ARE DIFFERENT
+    Running means up right now. Enabled means started at every boot. A
+    definition in /services is neither. So:
+
+        agni start hespernetd     run it now; it is not there after reboot
+        agni enable hespernetd    run it now and at every boot
+        agni disable hespernetd   stop it and do not start it at boot
+
+    Enabled is a file in /var/lib/agni/enabled. Remove the file by hand
+    and the service is no longer enabled. Nothing else records it.
+
+COMMANDS
+    status [service]   running state and boot state, of one or all
+    list               services (with state), kernel modules, features
+    start <service>    start it, and whatever it requires first
+    stop <service>     stop it
+    restart <service>  stop, then start
+    enable <name>      enable a service, or switch on a module/feature
+    disable <name>     the reverse
+    conf               show the settings in force and where each comes
+                       from; "conf create" writes /etc/agni/rc.conf
+
+    If the kernel command line has init=<path>, that program is run as
+    process 1 instead of /sbin/init.
+
+FILES
+    /sbin/init                  the first process
+    /etc/agni/rc.conf           boot settings, rc.conf(5)
+    /etc/agni/modules.conf      drivers to start, modules.conf(5)
+    /etc/agni/services.conf     per-service policy, services.conf(5)
+    /services/*.service         what services exist, agni.service(5)
+    /var/lib/agni/enabled/      services enabled at boot
+    /run/agni/                  runtime state, gone after reboot
+    /var/log/agni/              logs
+
+SEE ALSO
+    init(8), rc.conf(5), agni.service(5), modules.conf(5), shutdown(8)
